@@ -19,3 +19,7 @@ Then browse to http://localhost:8000
 - Planet count: adjust from 3 to 10 planets
 - Generate System: regenerate using the current seed and count
 - Random Seed: choose a fresh random seed
+
+## Deployment
+
+GitHub Pages publishes the static generator from the root of the `main` branch.
