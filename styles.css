@@ -328,7 +328,7 @@ button.secondary.active {
 
 .planet-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  grid-template-columns: 1fr;
   gap: 10px;
 }
 
@@ -394,4 +394,58 @@ canvas {
   body {
     padding: 18px;
   }
+}
+
+.star-data {
+  grid-column: 1 / -1;
+}
+
+.star-data h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.star-data dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.star-data dl > div {
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: var(--panel-strong);
+}
+
+.star-data dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.star-data dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+
+.planet-card summary {
+  cursor: pointer;
+}
+
+.planet-card summary span {
+  display: block;
+  margin: 3px 0 0 16px;
+}
+
+.planet-card[open] {
+  border-color: var(--accent);
+}
+
+.orbiting-details {
+  padding-left: 16px;
+  color: var(--muted);
+}
+
+.orbiting-details strong {
+  color: var(--success);
 }

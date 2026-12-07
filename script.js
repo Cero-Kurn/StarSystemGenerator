@@ -6,6 +6,7 @@ const planetCountInput = document.getElementById('planetCountInput');
 const planetCountValue = document.getElementById('planetCountValue');
 const orbitSpeedInput = document.getElementById('orbitSpeedInput');
 const orbitSpeedValue = document.getElementById('orbitSpeedValue');
+const starData = document.getElementById('starData');
 const systemSummary = document.getElementById('systemSummary');
 const stellarMetrics = document.getElementById('stellarMetrics');
 const planetFocus = document.getElementById('planetFocus');
@@ -888,31 +889,53 @@ function drawBackground() {
   }
 }
 
+function isPlanet(body) {
+  return !['Asteroid Belt', 'Companion Star', 'Empty Zone', 'Comet', 'Dwarf Planetoid']
+    .some((type) => body.type.name === type || body.populations?.[0] === type);
+}
+
+const orbitLabels = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
 function updatePlanetCards() {
   if (!activeSystem) {
     planetCards.innerHTML = '<p>System not ready.</p>';
     return;
   }
 
-  planetCards.innerHTML = activeSystem.planets
-    .map((planet, index) => `
-      <button class="planet-card ${selectedPlanetIndex === index ? 'selected' : ''}" data-index="${index}" type="button">
-        <div class="label">
-          <span class="name">P${planet.id}</span>
-          <span class="small">${planet.habitable ? 'Hab' : 'Unhab'}</span>
-        </div>
-        <div class="type">${planet.population}</div>
-        <div class="small">${planet.habitabilityScore}% inhabitable</div>
-        <div class="small">${planet.moons} moons · ${planet.orbitalPeriod.toLocaleString()} days</div>
-      </button>
-    `)
-    .join('');
+  planetCards.innerHTML = activeSystem.planets.map((body, index) => {
+    const showHabitability = isPlanet(body) || body.populations?.[0] === 'Dwarf Planetoid';
+    const type = body.populations?.[0] === 'Dwarf Planetoid' ? 'Dwarf Planet' : body.type.name;
+    const moons = showHabitability ? (body.moonDetails ?? []) : [];
+    const moonCount = showHabitability ? (body.moons ?? moons.length) : 0;
+    const potentiallyHabitable = moons.filter((moon) => moon.potentiallyHabitable).length;
+    const orbiting = [];
+    if (showHabitability && body.rings > 0) orbiting.push('Rings');
+    if (moonCount > 0) orbiting.push(moonCount + (moonCount === 1 ? ' moon' : ' moons')
+      + (potentiallyHabitable ? ' (' + potentiallyHabitable + ' potentially habitable)' : ''));
 
-  planetCards.querySelectorAll('.planet-card').forEach((card) => {
-    card.addEventListener('click', () => {
-      selectedPlanetIndex = Number(card.dataset.index);
-      updatePlanetFocus();
-      updatePlanetCards();
+    return `
+      <details class="planet-card" name="system-body" ${selectedPlanetIndex === index ? 'open' : ''}>
+        <summary>
+          <strong>${orbitLabels[index] ?? index + 1}</strong>
+          <span class="type">${type}${showHabitability ? ' · Habitable: ' + (body.habitable ? 'Yes' : 'No') : ''}</span>
+          <span class="small">Orbiting bodies: ${orbiting.join(' · ') || 'None'}</span>
+        </summary>
+        <div class="orbiting-details">
+          ${showHabitability && body.rings > 0 ? '<p>Rings: ' + body.rings + '</p>' : ''}
+          ${moons.length ? '<ul>' + moons.map((moon) => '<li>Moon ' + moon.id
+            + (moon.potentiallyHabitable ? ' · <strong>Potentially habitable</strong>' : '')
+            + '</li>').join('') + '</ul>' : '<p>' + (moonCount ? 'Moon details unavailable.' : 'No moons.') + '</p>'}
+        </div>
+      </details>
+    `;
+  }).join('');
+
+  planetCards.querySelectorAll('details').forEach((row, index) => {
+    row.addEventListener('toggle', () => {
+      if (row.open && selectedPlanetIndex !== index) {
+        selectedPlanetIndex = index;
+        updatePlanetFocus();
+      }
     });
   });
 }
@@ -1265,6 +1288,18 @@ function renderSystem() {
   selectedPlanetIndex = null;
   updateSummary(system);
   updateStellarMetrics(system);
+  const { star } = system;
+  const starFields = [
+    ['Primary', star.name],
+    ['Spectral class', star.className],
+    ['Mass', star.mass.toLocaleString() + ' M☉'],
+    ['Luminosity', star.luminosity.toLocaleString(undefined, { maximumSignificantDigits: 6 }) + ' L☉'],
+    ['Temperature', star.temperature + ' K'],
+    ['Planets', system.planets.filter(isPlanet).length]
+  ];
+  starData.innerHTML = starFields.map(([label, value]) =>
+    '<div><dt>' + label + '</dt><dd>' + value + '</dd></div>'
+  ).join('');
   updatePlanetFocus();
   updatePlanetCards();
 
